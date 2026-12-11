@@ -1,5 +1,5 @@
 {
-  "buildCommand": "cd backend && python manage.py migrate --noinput && python manage.py collectstatic --noinput",
+  "buildCommand": "python manage.py migrate --noinput && python manage.py collectstatic --noinput",
   "builds": [
     {
       "src": "api/index.py",
@@ -9,7 +9,7 @@
   "routes": [
     {
       "src": "/static/(.*)",
-      "dest": "/backend/staticfiles/$1"
+      "dest": "/staticfiles/$1"
     },
     {
       "src": "/(.*)",
