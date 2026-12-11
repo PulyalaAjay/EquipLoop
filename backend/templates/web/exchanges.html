@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Exchanges &amp; Time-Bank Ledger — EquipLoop{% endblock %}
+
+{% block content %}
+<main class="container" style="padding-block: 2.5rem 5rem; display: grid; gap: 1.75rem">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem">
+    <div>
+      <span class="pill-badge">Time-Bank Command Center</span>
+      <h1 class="font-display" style="margin: 0.6rem 0 0; font-size: 2.4rem">
+        Exchanges &amp; Credit Ledger
+      </h1>
+    </div>
+
+    <div class="glass-panel" style="padding: 0.9rem 1.35rem; display: flex; gap: 1.5rem; align-items: center">
+      <div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em">
+          Available Balance
+        </div>
+        <div class="font-mono" style="font-size: 1.5rem; font-weight: 600; color: var(--accent-gold)">
+          {{ user.credit_balance }} CR
+        </div>
+      </div>
+      <div style="width: 1px; height: 32px; background: var(--border-neutral)"></div>
+      <div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em">
+          Trust Score
+        </div>
+        <div class="font-mono" style="font-size: 1.25rem; font-weight: 600">
+          ★ {{ user.trust_score }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+    <a href="?tab=all" class="btn btn-sm {% if tab == 'all' %}btn-gold{% else %}btn-ghost{% endif %}">
+      All Exchanges ({{ all_count }})
+    </a>
+    <a href="?tab=borrowing" class="btn btn-sm {% if tab == 'borrowing' %}btn-gold{% else %}btn-ghost{% endif %}">
+      Borrowing
+    </a>
+    <a href="?tab=lending" class="btn btn-sm {% if tab == 'lending' %}btn-gold{% else %}btn-ghost{% endif %}">
+      Lending Requests
+    </a>
+    <a href="?tab=ledger" class="btn btn-sm {% if tab == 'ledger' %}btn-gold{% else %}btn-ghost{% endif %}">
+      Time-Bank Ledger ({{ ledger|length }})
+    </a>
+  </div>
+
+  {% if tab == 'ledger' %}
+  <div class="glass-panel" style="overflow-x: auto">
+    <table style="width: 100%; border-collapse: collapse; text-align: left">
+      <thead>
+        <tr style="border-bottom: 1px solid var(--border-subtle); font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em">
+          <th style="padding: 1rem 1.25rem">Activity</th>
+          <th style="padding: 1rem 1.25rem">Type</th>
+          <th style="padding: 1rem 1.25rem">Delta</th>
+          <th style="padding: 1rem 1.25rem">Balance After</th>
+          <th style="padding: 1rem 1.25rem">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in ledger %}
+        <tr style="border-bottom: 1px solid var(--border-neutral)">
+          <td style="padding: 0.95rem 1.25rem; font-weight: 500">{{ tx.description }}</td>
+          <td style="padding: 0.95rem 1.25rem; font-size: 0.84rem; color: var(--text-secondary)">
+            {{ tx.get_tx_type_display }}
+          </td>
+          <td
+            class="font-mono"
+            style="padding: 0.95rem 1.25rem; font-weight: 600; color: {% if tx.amount >= 0 %}var(--status-success){% else %}var(--status-warning){% endif %}"
+          >
+            {% if tx.amount >= 0 %}+{% endif %}{{ tx.amount }} CR
+          </td>
+          <td class="font-mono" style="padding: 0.95rem 1.25rem">{{ tx.balance_after }} CR</td>
+          <td style="padding: 0.95rem 1.25rem; font-size: 0.82rem; color: var(--text-muted)">
+            {{ tx.created_at|date:"Y-m-d" }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" style="padding: 2rem; text-align: center; color: var(--text-muted)">
+            No ledger entries recorded yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif bookings %}
+  <div style="display: grid; gap: 1.25rem">
+    {% for b in bookings %}
+    <article class="glass-panel" style="padding: 1.5rem; display: grid; gap: 1.1rem">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: flex-start">
+        <div style="display: grid; gap: 0.35rem">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center">
+            <span
+              class="pill-badge {% if b.status == 'completed' %}pill-badge--success{% elif b.status == 'requested' or b.status == 'returned' %}pill-badge--warning{% elif b.status == 'approved' %}pill-badge--info{% elif b.status == 'declined' or b.status == 'cancelled' %}pill-badge--danger{% endif %}"
+            >
+              {{ b.get_status_display }}
+            </span>
+            <span style="font-size: 0.8rem; color: var(--text-secondary)">
+              {% if b.is_owner %}
+                ↙ Requested by {{ b.borrower.full_name|default:b.borrower.username }}
+              {% else %}
+                ↗ Steward: {{ b.listing.display_owner_name }}
+              {% endif %}
+            </span>
+          </div>
+          <a href="{% url 'web:listing_detail' b.listing.id %}" class="font-display" style="font-size: 1.6rem; font-weight: 600">
+            {{ b.listing.title }}
+          </a>
+          <div class="font-mono" style="font-size: 0.82rem; color: var(--text-muted)">
+            {{ b.start_date|date:"Y-m-d" }} → {{ b.end_date|date:"Y-m-d" }} · {{ b.units }} {{ b.listing.unit_label }}(s) · {{ b.total_credits }} CR
+            {% if b.deposit_held > 0 %}(+{{ b.deposit_held }} CR escrow deposit){% endif %}
+          </div>
+        </div>
+
+        {% if b.handoff_code and b.status == 'approved' or b.handoff_code and b.status == 'checked_out' %}
+        <div style="padding: 0.65rem 1rem; border-radius: var(--radius-md); background: var(--accent-gold-soft); border: 1px solid var(--border-strong); text-align: center">
+          <div style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-gold)">
+            Handoff Code
+          </div>
+          <div class="font-mono" style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.14em">
+            {{ b.handoff_code }}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if b.step_index >= 0 %}
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem">
+        {% for step_key, step_label in steps %}
+        <div style="display: grid; gap: 0.3rem">
+          <div
+            style="height: 4px; border-radius: 999px; background: {% if forloop.counter0 <= b.step_index %}var(--accent-gold){% else %}var(--border-neutral){% endif %}"
+          ></div>
+          <span style="font-size: 0.7rem; color: {% if forloop.counter0 <= b.step_index %}var(--text-primary){% else %}var(--text-muted){% endif %}">
+            {{ step_label }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if b.borrower_note %}
+      <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary); background: var(--bg-input); padding: 0.75rem 0.9rem; border-radius: var(--radius-sm)">
+        "{{ b.borrower_note }}"
+      </p>
+      {% endif %}
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.6rem">
+        {% if b.is_owner and b.status == 'requested' %}
+        <form method="post" action="{% url 'web:booking_action' b.id 'approve' %}" style="margin: 0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-gold btn-sm">Approve &amp; Generate Code</button>
+        </form>
+        <form method="post" action="{% url 'web:booking_action' b.id 'decline' %}" style="margin: 0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+        </form>
+        {% endif %}
+
+        {% if b.status == 'approved' %}
+        <button
+          type="button"
+          class="btn btn-gold btn-sm"
+          data-open-checkout
+          data-action-url="{% url 'web:booking_action' b.id 'checkout' %}"
+          data-listing-title="{{ b.listing.title }}"
+        >
+          Verify Handoff Checkout
+        </button>
+        {% endif %}
+
+        {% if not b.is_owner %}
+          {% if b.status == 'requested' or b.status == 'approved' %}
+          <form method="post" action="{% url 'web:booking_action' b.id 'cancel' %}" style="margin: 0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">Cancel &amp; Refund</button>
+          </form>
+          {% endif %}
+        {% endif %}
+
+        {% if b.status == 'checked_out' %}
+        <form method="post" action="{% url 'web:booking_action' b.id 'return_item' %}" style="margin: 0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-sm">Mark Returned</button>
+        </form>
+        {% endif %}
+
+        {% if b.is_owner %}
+          {% if b.status == 'checked_out' or b.status == 'returned' %}
+          <form method="post" action="{% url 'web:booking_action' b.id 'complete' %}" style="margin: 0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-gold btn-sm">Verify &amp; Settle Credits</button>
+          </form>
+          {% endif %}
+        {% endif %}
+
+        {% if not b.is_owner and b.status == 'completed' and not b.review %}
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          data-open-review
+          data-action-url="{% url 'web:booking_action' b.id 'review' %}"
+          data-listing-title="{{ b.listing.title }}"
+        >
+          Leave Review
+        </button>
+        {% endif %}
+
+        {% if b.review %}
+        <span class="pill-badge pill-badge--success">★ Rated {{ b.review.rating }}/5</span>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass-panel" style="padding: 2.75rem; text-align: center">
+    <h2 class="font-display" style="margin: 0; font-size: 1.7rem">No exchanges in this view yet</h2>
+    <p style="color: var(--text-secondary); margin-block: 0.5rem 1.25rem">
+      Explore precision tools and skill sessions in the neighborhood collection.
+    </p>
+    <a href="{% url 'web:home' %}" class="btn btn-outline btn-sm">Browse Collection</a>
+  </div>
+  {% endif %}
+</main>
+
+<!-- Native <dialog> Checkout Modal -->
+<dialog id="checkout-dialog" class="atelier-dialog" aria-labelledby="checkout-dialog-title" closedby="any">
+  <div class="dialog-inner">
+    <div class="dialog-header">
+      <div>
+        <h1 id="checkout-dialog-title">Verify Handoff Code</h1>
+        <p id="checkout-dialog-subtitle" style="margin: 0.35rem 0 0; color: var(--text-secondary); font-size: 0.92rem"></p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        onclick="document.getElementById('checkout-dialog').close()"
+        aria-label="Close dialog"
+      >
+        ✕
+      </button>
+    </div>
+
+    <form id="checkout-dialog-form" method="post" style="display: grid; gap: 1rem">
+      {% csrf_token %}
+      <div class="field">
+        <label for="handoff-code-input">6-Character Handoff Code</label>
+        <span class="hint">Shown on the approved exchange card (e.g. LOOP88).</span>
+        <input
+          id="handoff-code-input"
+          name="handoff_code"
+          type="text"
+          class="input font-mono"
+          required
+          autofocus
+          maxlength="8"
+          placeholder="LOOP88"
+          style="letter-spacing: 0.16em; text-transform: uppercase"
+        />
+      </div>
+      <div class="field">
+        <label for="checkout-condition-input">Pickup Condition Note</label>
+        <input
+          id="checkout-condition-input"
+          name="condition_on_checkout"
+          type="text"
+          class="input"
+          value="Verified in excellent condition"
+        />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.35rem">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('checkout-dialog').close()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-gold btn-sm">Confirm Checkout</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Native <dialog> Review Modal -->
+<dialog id="review-dialog" class="atelier-dialog" aria-labelledby="review-dialog-title" closedby="any">
+  <div class="dialog-inner">
+    <div class="dialog-header">
+      <div>
+        <h1 id="review-dialog-title">Rate Your Neighbor Exchange</h1>
+        <p id="review-dialog-subtitle" style="margin: 0.35rem 0 0; color: var(--text-secondary); font-size: 0.92rem"></p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        onclick="document.getElementById('review-dialog').close()"
+        aria-label="Close dialog"
+      >
+        ✕
+      </button>
+    </div>
+
+    <form id="review-dialog-form" method="post" style="display: grid; gap: 1rem">
+      {% csrf_token %}
+      <div class="field">
+        <label for="review-rating-select">Trust Rating</label>
+        <select id="review-rating-select" name="rating" class="select">
+          <option value="5">5 — Exceptional care &amp; generosity</option>
+          <option value="4">4 — Smooth &amp; reliable exchange</option>
+          <option value="3">3 — Good, minor friction</option>
+          <option value="2">2 — Below expectations</option>
+          <option value="1">1 — Issue occurred</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="review-comment-input">Review Note</label>
+        <textarea
+          id="review-comment-input"
+          name="comment"
+          rows="3"
+          class="textarea"
+          placeholder="How was the equipment condition or skill session?"
+        ></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.35rem">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('review-dialog').close()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-gold btn-sm">Submit Review</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{% endblock %}

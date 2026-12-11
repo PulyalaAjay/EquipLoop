@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Member Access — EquipLoop{% endblock %}
+
+{% block content %}
+<main class="container" style="padding-block: 3.5rem 5rem; max-width: 520px">
+  <div class="glass-panel" style="padding: 2.25rem; display: grid; gap: 1.5rem">
+    <div>
+      <span class="pill-badge">Neighborhood Atelier Access</span>
+      <h1 class="font-display" style="margin: 0.75rem 0 0.25rem; font-size: 2.2rem">
+        {% if mode == 'register' %}Join your local atelier{% else %}Welcome back to EquipLoop{% endif %}
+      </h1>
+      <p style="margin: 0; color: var(--text-secondary); font-size: 0.92rem">
+        {% if mode == 'register' %}
+          New members receive 10 starter Loop Credits immediately upon joining.
+        {% else %}
+          Sign in to manage bookings, handoff codes, and your Time-Bank credit ledger.
+        {% endif %}
+      </p>
+    </div>
+
+    <!-- 1-Click Demo Neighbor -->
+    <form method="post" style="margin: 0">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="demo" />
+      <input type="hidden" name="next" value="{{ next_url }}" />
+      <button type="submit" class="btn btn-outline" style="width: 100%; justify-content: space-between; padding-inline: 1rem">
+        <span>✦ Instant Demo: Arjun Mehta (18 CR)</span>
+        <span class="font-mono" style="font-size: 0.76rem; color: var(--accent-gold)">1-CLICK</span>
+      </button>
+    </form>
+
+    <div style="display: flex; gap: 0.5rem; border-bottom: 1px solid var(--border-neutral); padding-bottom: 0.85rem">
+      <a href="?mode=login&next={{ next_url|urlencode }}" class="btn btn-sm {% if mode != 'register' %}btn-gold{% else %}btn-ghost{% endif %}">
+        Sign In
+      </a>
+      <a href="?mode=register&next={{ next_url|urlencode }}" class="btn btn-sm {% if mode == 'register' %}btn-gold{% else %}btn-ghost{% endif %}">
+        Create Account
+      </a>
+    </div>
+
+    {% if mode == 'register' %}
+    <form method="post" style="display: grid; gap: 1rem">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="register" />
+      <input type="hidden" name="next" value="{{ next_url }}" />
+
+      {% if register_form.non_field_errors %}
+      <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: var(--status-danger-soft); color: var(--status-danger); font-size: 0.88rem">
+        {{ register_form.non_field_errors }}
+      </div>
+      {% endif %}
+
+      <div class="field">
+        <label for="{{ register_form.full_name.id_for_label }}">Full Name</label>
+        {{ register_form.full_name }}
+        {% if register_form.full_name.errors %}<ul class="server-errors">{{ register_form.full_name.errors }}</ul>{% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ register_form.neighborhood.id_for_label }}">Neighborhood</label>
+        {{ register_form.neighborhood }}
+      </div>
+
+      <div class="field">
+        <label for="{{ register_form.email.id_for_label }}">Email Address</label>
+        <span class="hint">Format: you@example.com</span>
+        {{ register_form.email }}
+        <div class="error-msg"><span role="img" aria-label="Error">!</span> Enter a valid email address.</div>
+        {% if register_form.email.errors %}<ul class="server-errors">{{ register_form.email.errors }}</ul>{% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ register_form.password.id_for_label }}">Password</label>
+        <span class="hint">Minimum 8 characters.</span>
+        <div style="position: relative">
+          {{ register_form.password }}
+          <button
+            type="button"
+            data-toggle-password="{{ register_form.password.id_for_label }}"
+            aria-label="Show password"
+            style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.78rem"
+          >
+            Show
+          </button>
+        </div>
+        {% if register_form.password.errors %}<ul class="server-errors">{{ register_form.password.errors }}</ul>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-gold" style="margin-top: 0.25rem">
+        Create Account (+10 Starter Credits)
+      </button>
+    </form>
+    {% else %}
+    <form method="post" style="display: grid; gap: 1rem">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="login" />
+      <input type="hidden" name="next" value="{{ next_url }}" />
+
+      {% if login_form.non_field_errors %}
+      <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: var(--status-danger-soft); color: var(--status-danger); font-size: 0.88rem">
+        {{ login_form.non_field_errors }}
+      </div>
+      {% endif %}
+
+      <div class="field">
+        <label for="{{ login_form.email.id_for_label }}">Email Address</label>
+        <span class="hint">Format: you@example.com</span>
+        {{ login_form.email }}
+        <div class="error-msg"><span role="img" aria-label="Error">!</span> Enter a valid email address.</div>
+      </div>
+
+      <div class="field">
+        <label for="{{ login_form.password.id_for_label }}">Password</label>
+        <div style="position: relative">
+          {{ login_form.password }}
+          <button
+            type="button"
+            data-toggle-password="{{ login_form.password.id_for_label }}"
+            aria-label="Show password"
+            style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.78rem"
+          >
+            Show
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-gold" style="margin-top: 0.25rem">
+        Sign In
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

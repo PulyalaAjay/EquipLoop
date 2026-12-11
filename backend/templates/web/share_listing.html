@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}List a Tool or Skill — EquipLoop{% endblock %}
+
+{% block content %}
+<main class="container" style="padding-block: 2.5rem 5rem; max-width: 760px">
+  <div class="glass-panel" style="padding: 2.25rem; display: grid; gap: 1.5rem">
+    <div>
+      <span class="pill-badge">Contribute to the Atelier</span>
+      <h1 class="font-display" style="margin: 0.65rem 0 0.25rem; font-size: 2.3rem">
+        List a Precision Tool or Skill Session
+      </h1>
+      <p style="margin: 0; color: var(--text-secondary); font-size: 0.94rem">
+        Every completed share automatically credits your Time-Bank balance.
+      </p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" style="display: grid; gap: 1.1rem">
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div style="padding: 0.85rem; border-radius: var(--radius-sm); background: var(--status-danger-soft); color: var(--status-danger); font-size: 0.88rem">
+        Please review the highlighted fields below.
+      </div>
+      {% endif %}
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem">
+        <div class="field">
+          <label for="{{ form.kind.id_for_label }}">Asset Type</label>
+          {{ form.kind }}
+        </div>
+        <div class="field">
+          <label for="{{ form.category.id_for_label }}">Category</label>
+          {{ form.category }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem">
+        <div class="field">
+          <label for="{{ form.title.id_for_label }}">Title</label>
+          {{ form.title }}
+          {% if form.title.errors %}<ul class="server-errors">{{ form.title.errors }}</ul>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.neighborhood.id_for_label }}">Neighborhood</label>
+          {{ form.neighborhood }}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="{{ form.subtitle.id_for_label }}">Editorial Subtitle</label>
+        {{ form.subtitle }}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.description.id_for_label }}">Full Description</label>
+        {{ form.description }}
+        {% if form.description.errors %}<ul class="server-errors">{{ form.description.errors }}</ul>{% endif %}
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem">
+        <div class="field">
+          <label id="rate-unit-label" for="{{ form.credits_per_unit.id_for_label }}">Rate (CR / day)</label>
+          {{ form.credits_per_unit }}
+        </div>
+        <div class="field" data-tool-only>
+          <label for="{{ form.deposit_credits.id_for_label }}">Refundable Deposit (CR)</label>
+          {{ form.deposit_credits }}
+        </div>
+        <div class="field" data-tool-only>
+          <label for="{{ form.condition.id_for_label }}">Condition</label>
+          {{ form.condition }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem">
+        <div class="field">
+          <label for="{{ form.image.id_for_label }}">Upload Photo (Optional)</label>
+          {{ form.image }}
+        </div>
+        <div class="field">
+          <label for="{{ form.image_url.id_for_label }}">Or Image URL (Optional)</label>
+          {{ form.image_url }}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="{{ form.safety_notes.id_for_label }}">Safety &amp; Preparation Notes</label>
+        {{ form.safety_notes }}
+      </div>
+
+      <div style="display: grid; gap: 0.6rem">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 0.86rem; font-weight: 500">Specifications (Optional)</span>
+          <button type="button" id="add-spec-row" class="btn btn-ghost btn-sm">+ Add Spec</button>
+        </div>
+        <div id="spec-rows" style="display: grid; gap: 0.5rem">
+          <div class="spec-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem">
+            <input type="text" name="spec_key" class="input" placeholder="Key (e.g. Voltage)" />
+            <input type="text" name="spec_value" class="input" placeholder="Value (e.g. 18V Brushless)" />
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-gold">Publish to EquipLoop</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.title }} — EquipLoop{% endblock %}
+
+{% block content %}
+<main class="container" style="padding-block: 2.5rem 5rem">
+  <a
+    href="{% url 'web:home' %}"
+    style="display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 0.9rem"
+  >
+    ← Back to Atelier Collection
+  </a>
+
+  <div class="detail-layout">
+    <!-- Left Showcase -->
+    <div style="display: grid; gap: 1.5rem">
+      <div class="glass-panel" style="overflow: hidden">
+        {% if listing.resolved_image %}
+        <div style="aspect-ratio: 16 / 10; background: #14161d">
+          <img
+            src="{{ listing.resolved_image }}"
+            alt="{{ listing.title }}"
+            style="width: 100%; height: 100%; object-fit: cover"
+          />
+        </div>
+        {% endif %}
+        <div style="padding: 1.75rem; display: grid; gap: 1rem">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center">
+            <span class="pill-badge {% if listing.kind == 'skill' %}pill-badge--success{% endif %}">
+              {{ listing.category.name }}
+            </span>
+            <span style="font-size: 0.84rem; color: var(--text-secondary)">
+              {{ listing.neighborhood }}, {{ listing.city }}
+            </span>
+          </div>
+
+          <h1 class="font-display" style="margin: 0; font-size: clamp(1.9rem, 3vw, 2.5rem); line-height: 1.1">
+            {{ listing.title }}
+          </h1>
+          {% if listing.subtitle %}
+          <p style="margin: 0; color: var(--accent-gold); font-size: 1rem">{{ listing.subtitle }}</p>
+          {% endif %}
+          <p style="margin: 0; color: var(--text-secondary); line-height: 1.7">
+            {{ listing.description }}
+          </p>
+
+          {% if listing.specifications %}
+          <div style="padding-top: 0.75rem; border-top: 1px solid var(--border-neutral)">
+            <h2 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 0.75rem">
+              Technical Specifications
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem">
+              {% for key, val in listing.specifications.items %}
+              <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: var(--bg-input); border: 1px solid var(--border-neutral)">
+                <div style="font-size: 0.74rem; color: var(--text-muted)">{{ key }}</div>
+                <div class="font-mono" style="font-size: 0.88rem; font-weight: 500; margin-top: 0.2rem">
+                  {{ val }}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if listing.safety_notes %}
+          <div style="padding: 1rem; border-radius: var(--radius-md); background: var(--status-warning-soft); border: 1px solid rgba(251, 191, 36, 0.25)">
+            <div style="font-size: 0.82rem; font-weight: 600; color: var(--status-warning)">
+              Care &amp; Handling Protocol
+            </div>
+            <div style="font-size: 0.88rem; margin-top: 0.2rem">
+              {{ listing.safety_notes }}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Reviews -->
+      <div class="glass-panel" style="padding: 1.5rem">
+        <h2 class="font-display" style="margin: 0 0 1rem; font-size: 1.5rem">
+          Neighbor Exchange Reviews
+        </h2>
+        {% if recent_reviews %}
+        <div style="display: grid; gap: 0.85rem">
+          {% for b in recent_reviews %}
+          <div style="padding: 1rem; border-radius: var(--radius-sm); background: var(--bg-input); border: 1px solid var(--border-neutral)">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem">
+              <strong style="font-size: 0.9rem">
+                {{ b.review.reviewer.full_name|default:b.review.reviewer.username }}
+              </strong>
+              <span style="color: var(--accent-gold); font-size: 0.85rem">★ {{ b.review.rating }}.0</span>
+            </div>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary)">
+              {{ b.review.comment|default:"Smooth neighbor exchange." }}
+            </p>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem">
+          No reviews recorded yet for this listing.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div style="display: grid; gap: 1.25rem; position: sticky; top: 92px">
+      <div class="glass-panel" style="padding: 1.35rem; display: grid; gap: 0.65rem">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em">
+              Stewarded By
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.45rem; margin-top: 0.2rem">
+              <strong style="font-size: 1.05rem">{{ listing.display_owner_name }}</strong>
+              {% if listing.owner.verified_neighbor %}
+              <span style="color: var(--status-success)" title="Verified Neighbor">✓</span>
+              {% endif %}
+            </div>
+          </div>
+          <div style="text-align: right">
+            <div class="font-mono" style="color: var(--accent-gold); font-weight: 600">
+              ★ {{ listing.owner.trust_score }}
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-muted)">
+              {{ listing.owner.completed_exchanges }} exchanges
+            </div>
+          </div>
+        </div>
+        {% if listing.owner.bio %}
+        <p style="margin: 0; font-size: 0.86rem; color: var(--text-secondary)">
+          {{ listing.owner.bio }}
+        </p>
+        {% endif %}
+      </div>
+
+      <div
+        id="booking-estimator"
+        data-rate="{{ listing.credits_per_unit }}"
+        data-deposit="{% if listing.kind == 'tool' %}{{ listing.deposit_credits }}{% else %}0{% endif %}"
+        data-unit-label="{{ listing.unit_label }}"
+        class="glass-panel"
+        style="padding: 1.5rem; display: grid; gap: 1.15rem"
+      >
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <div>
+            <span class="font-mono" style="font-size: 1.75rem; font-weight: 600; color: var(--accent-gold)">
+              {{ listing.credits_per_unit }} CR
+            </span>
+            <span style="color: var(--text-secondary); font-size: 0.9rem">
+              / {{ listing.unit_label }}
+            </span>
+          </div>
+          {% if listing.kind == 'tool' %}
+          <span style="font-size: 0.8rem; color: var(--text-muted)">
+            +{{ listing.deposit_credits }} CR refundable deposit
+          </span>
+          {% endif %}
+        </div>
+
+        {% if booked_ranges %}
+        <div style="font-size: 0.82rem; color: var(--text-secondary); background: var(--bg-input); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-neutral)">
+          <div style="font-weight: 600; margin-bottom: 0.35rem; color: var(--text-primary)">
+            Active Reserved Windows
+          </div>
+          {% for r in booked_ranges %}
+          <div class="font-mono" style="font-size: 0.78rem">
+            {{ r.start_date|date:"Y-m-d" }} → {{ r.end_date|date:"Y-m-d" }} ({{ r.get_status_display }})
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if is_owner %}
+        <div style="padding: 1rem; border-radius: var(--radius-sm); background: var(--accent-gold-soft); font-size: 0.9rem">
+          You steward this listing. Manage incoming requests in
+          <a href="{% url 'web:exchanges' %}" style="color: var(--accent-gold); text-decoration: underline">
+            Exchanges &amp; Ledger
+          </a>.
+        </div>
+        {% else %}
+        <form method="post" style="display: grid; gap: 0.95rem">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+          <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: var(--status-danger-soft); color: var(--status-danger); font-size: 0.86rem">
+            {{ form.non_field_errors }}
+          </div>
+          {% endif %}
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem">
+            <div class="field">
+              <label for="{{ form.start_date.id_for_label }}">
+                {% if listing.kind == 'tool' %}Pickup Date{% else %}Session Date{% endif %}
+              </label>
+              {{ form.start_date }}
+            </div>
+
+            {% if listing.kind == 'tool' %}
+            <div class="field">
+              <label for="{{ form.end_date.id_for_label }}">Return Date</label>
+              {{ form.end_date }}
+              {% if form.end_date.errors %}
+              <ul class="server-errors">{{ form.end_date.errors }}</ul>
+              {% endif %}
+            </div>
+            {% else %}
+            <div class="field">
+              <label for="{{ form.units.id_for_label }}">Session Hours</label>
+              {{ form.units }}
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="field">
+            <label for="{{ form.borrower_note.id_for_label }}">Project Context for Neighbor</label>
+            {{ form.borrower_note }}
+          </div>
+
+          <div style="padding: 0.9rem; border-radius: var(--radius-sm); background: var(--bg-input); border: 1px solid var(--border-neutral); display: grid; gap: 0.4rem; font-size: 0.86rem">
+            <div style="display: flex; justify-content: space-between">
+              <span id="est-units" style="color: var(--text-secondary)">1 {{ listing.unit_label }}(s) × {{ listing.credits_per_unit }} CR</span>
+              <span id="est-usage" class="font-mono">{{ listing.credits_per_unit }} CR</span>
+            </div>
+            {% if listing.kind == 'tool' %}
+            <div style="display: flex; justify-content: space-between">
+              <span style="color: var(--text-secondary)">Refundable Escrow Deposit</span>
+              <span class="font-mono">{{ listing.deposit_credits }} CR</span>
+            </div>
+            {% endif %}
+            <div style="display: flex; justify-content: space-between; padding-top: 0.45rem; border-top: 1px solid var(--border-neutral); font-weight: 600">
+              <span>Total Escrow Hold</span>
+              <span id="est-total" class="font-mono" style="color: var(--accent-gold)">
+                {{ listing.credits_per_unit }} CR
+              </span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-gold" {% if not listing.is_available %}disabled{% endif %}>
+            {% if user.is_authenticated %}
+              Request Exchange (<span id="est-submit-total">{{ listing.credits_per_unit }} CR</span>)
+            {% else %}
+              Sign In to Request Exchange
+            {% endif %}
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

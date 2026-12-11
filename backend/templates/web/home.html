@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main style="padding-bottom: 5rem">
+  <!-- Editorial Hero -->
+  <section style="padding-block: 4.25rem 3.25rem; border-bottom: 1px solid var(--border-subtle)">
+    <div class="container" style="display: grid; gap: 2.5rem">
+      <div style="max-width: 780px; display: grid; gap: 1.25rem">
+        <span class="pill-badge" style="width: fit-content">
+          Zero-Cash Time-Bank Neighborhood Exchange
+        </span>
+        <h1
+          class="font-display"
+          style="margin: 0; font-size: clamp(2.6rem, 5.5vw, 4.4rem); font-weight: 600; line-height: 1.03"
+        >
+          Borrow studio-grade tools.
+          <span style="color: var(--accent-gold); font-style: italic">Trade mastery</span>
+          with neighbors.
+        </h1>
+        <p style="margin: 0; font-size: 1.06rem; color: var(--text-secondary); max-width: 64ch">
+          EquipLoop turns idle precision instruments and rare craftsmanship into shared
+          community wealth—governed by atomic Loop Credit escrow, conflict-free calendars,
+          and verified handoff codes.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; padding-top: 0.35rem">
+          <a href="#collection" class="btn btn-gold">Explore the Collection →</a>
+          <a href="{% url 'web:share_listing' %}" class="btn btn-outline">List a Tool or Skill</a>
+        </div>
+      </div>
+
+      <!-- Community Telemetry -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem">
+        <div class="glass-panel" style="padding: 1.1rem 1.25rem">
+          <div style="font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em">
+            Precision Tools
+          </div>
+          <div class="font-mono" style="font-size: 1.5rem; font-weight: 600; margin-top: 0.2rem">
+            {{ stats.tools_count }}
+          </div>
+        </div>
+        <div class="glass-panel" style="padding: 1.1rem 1.25rem">
+          <div style="font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em">
+            Verified Skills
+          </div>
+          <div class="font-mono" style="font-size: 1.5rem; font-weight: 600; margin-top: 0.2rem">
+            {{ stats.skills_count }}
+          </div>
+        </div>
+        <div class="glass-panel" style="padding: 1.1rem 1.25rem">
+          <div style="font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em">
+            Credits Circulated
+          </div>
+          <div class="font-mono" style="font-size: 1.5rem; font-weight: 600; margin-top: 0.2rem; color: var(--accent-gold)">
+            {{ stats.credits_circulated }} CR
+          </div>
+        </div>
+        <div class="glass-panel" style="padding: 1.1rem 1.25rem">
+          <div style="font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em">
+            Atelier Neighbors
+          </div>
+          <div class="font-mono" style="font-size: 1.5rem; font-weight: 600; margin-top: 0.2rem">
+            {{ stats.members_count }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Discovery & Filter Atelier -->
+  <section id="collection" class="container" style="padding-top: 2.75rem">
+    <form
+      method="get"
+      action="{% url 'web:home' %}#collection"
+      class="glass-panel"
+      style="padding: 1.25rem; margin-bottom: 2rem; display: grid; gap: 1rem"
+    >
+      <input type="hidden" name="kind" value="{{ filters.kind }}" />
+      <input type="hidden" name="category" value="{{ filters.category }}" />
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between">
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+          <a
+            href="?kind=all&q={{ filters.q|urlencode }}&neighborhood={{ filters.neighborhood|urlencode }}#collection"
+            class="btn btn-sm {% if filters.kind == 'all' %}btn-gold{% else %}btn-ghost{% endif %}"
+          >
+            All Assets
+          </a>
+          <a
+            href="?kind=tool&q={{ filters.q|urlencode }}&neighborhood={{ filters.neighborhood|urlencode }}#collection"
+            class="btn btn-sm {% if filters.kind == 'tool' %}btn-gold{% else %}btn-ghost{% endif %}"
+          >
+            Precision Tools
+          </a>
+          <a
+            href="?kind=skill&q={{ filters.q|urlencode }}&neighborhood={{ filters.neighborhood|urlencode }}#collection"
+            class="btn btn-sm {% if filters.kind == 'skill' %}btn-gold{% else %}btn-ghost{% endif %}"
+          >
+            Skill Sessions
+          </a>
+        </div>
+
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; flex: 1 1 320px; justify-content: flex-end">
+          <input
+            type="search"
+            name="q"
+            class="input"
+            aria-label="Search tools and skills"
+            placeholder="Search Festool, CAD, lens, soldering..."
+            value="{{ filters.q }}"
+            style="min-width: 210px; flex: 1 1 220px; max-width: 310px"
+          />
+          <input
+            type="text"
+            name="neighborhood"
+            class="input"
+            aria-label="Filter by neighborhood"
+            placeholder="Neighborhood (e.g. Indiranagar)"
+            value="{{ filters.neighborhood }}"
+            style="width: 200px"
+          />
+          <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+        </div>
+      </div>
+
+      <!-- Category Chips -->
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+        <a
+          href="?kind={{ filters.kind }}&category=all&q={{ filters.q|urlencode }}&neighborhood={{ filters.neighborhood|urlencode }}#collection"
+          class="btn btn-sm {% if filters.category == 'all' %}btn-outline{% else %}btn-ghost{% endif %}"
+          style="font-size: 0.78rem; padding: 0.32rem 0.75rem"
+        >
+          All Categories
+        </a>
+        {% for cat in categories %}
+        <a
+          href="?kind={{ filters.kind }}&category={{ cat.slug }}&q={{ filters.q|urlencode }}&neighborhood={{ filters.neighborhood|urlencode }}#collection"
+          class="btn btn-sm {% if filters.category == cat.slug %}btn-outline{% else %}btn-ghost{% endif %}"
+          style="font-size: 0.78rem; padding: 0.32rem 0.75rem"
+        >
+          {{ cat.name }}
+        </a>
+        {% endfor %}
+      </div>
+    </form>
+
+    {% if listings %}
+    <div class="listings-grid">
+      {% for listing in listings %}
+      <a href="{% url 'web:listing_detail' listing.id %}" class="listing-card">
+        <div class="listing-media">
+          {% if listing.resolved_image %}
+          <img
+            src="{{ listing.resolved_image }}"
+            alt="{{ listing.title }}"
+            loading="lazy"
+            onerror="this.style.display='none'"
+          />
+          {% endif %}
+          <div
+            style="
+              position: absolute;
+              inset: 0.85rem 0.85rem auto 0.85rem;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              gap: 0.5rem;
+            "
+          >
+            <span class="pill-badge {% if listing.kind == 'skill' %}pill-badge--success{% endif %}">
+              {% if listing.kind == 'tool' %}Tool{% else %}Skill{% endif %}
+            </span>
+            <span
+              style="
+                background: rgba(9, 10, 13, 0.78);
+                backdrop-filter: blur(8px);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                border-radius: 999px;
+                padding: 0.24rem 0.65rem;
+                font-size: 0.75rem;
+                color: #f5f2eb;
+              "
+            >
+              {{ listing.get_condition_display }}
+            </span>
+          </div>
+        </div>
+
+        <div class="listing-body">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem">
+            <span style="font-size: 0.76rem; color: var(--accent-gold); letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600">
+              {{ listing.category.name }}
+            </span>
+            <span style="font-size: 0.8rem; color: var(--text-secondary)">
+              {{ listing.neighborhood }}
+            </span>
+          </div>
+
+          <div>
+            <h3 class="font-display" style="margin: 0; font-size: 1.42rem; font-weight: 600; line-height: 1.2">
+              {{ listing.title }}
+            </h3>
+            {% if listing.subtitle %}
+            <p style="margin: 0.35rem 0 0; font-size: 0.88rem; color: var(--text-secondary)">
+              {{ listing.subtitle }}
+            </p>
+            {% endif %}
+          </div>
+
+          <div
+            style="
+              margin-top: auto;
+              padding-top: 0.85rem;
+              border-top: 1px solid var(--border-neutral);
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 0.75rem;
+            "
+          >
+            <div style="display: flex; align-items: center; gap: 0.45rem; min-width: 0">
+              <span style="font-size: 0.84rem; font-weight: 500">
+                {{ listing.display_owner_name }}
+              </span>
+              {% if listing.owner.verified_neighbor %}
+              <span style="color: var(--status-success); font-size: 0.78rem" title="Verified Neighbor">✓</span>
+              {% endif %}
+              <span style="font-size: 0.8rem; color: var(--accent-gold)">
+                ★ {{ listing.owner.trust_score }}
+              </span>
+            </div>
+
+            <div style="text-align: right; flex-shrink: 0">
+              <span class="font-mono" style="font-size: 1.05rem; font-weight: 600; color: var(--accent-gold)">
+                {{ listing.credits_per_unit }} CR
+              </span>
+              <span style="font-size: 0.76rem; color: var(--text-muted)">
+                /{{ listing.unit_label }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-panel" style="padding: 3rem; text-align: center">
+      <h2 class="font-display" style="margin: 0; font-size: 1.8rem">No matching assets found</h2>
+      <p style="color: var(--text-secondary); margin-top: 0.5rem">
+        Try clearing a filter or be the first neighbor to list one.
+      </p>
+      <a href="{% url 'web:home' %}#collection" class="btn btn-outline btn-sm">Reset Filters</a>
+    </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

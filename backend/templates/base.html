@@ -1,0 +1,122 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>{% block title %}EquipLoop — Smart Skill &amp; Tool Lending Platform{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'css/atelier.css' %}" />
+  </head>
+  <body>
+    <header class="site-nav">
+      <div class="container site-nav-inner">
+        <a href="{% url 'web:home' %}" class="brand-mark">
+          <div class="brand-emblem">E</div>
+          <div>
+            <div class="font-display" style="font-size: 1.45rem; font-weight: 700; line-height: 1">
+              EquipLoop
+            </div>
+            <div style="font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase">
+              Atelier Exchange
+            </div>
+          </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a
+            href="{% url 'web:home' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+          >
+            Collection
+          </a>
+          <a
+            href="{% url 'web:exchanges' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'exchanges' %}active{% endif %}"
+          >
+            Exchanges &amp; Ledger
+          </a>
+          <a
+            href="{% url 'web:share_listing' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'share_listing' %}active{% endif %}"
+          >
+            Share Asset
+          </a>
+        </nav>
+
+        <div style="display: flex; align-items: center; gap: 0.65rem">
+          <button
+            type="button"
+            id="theme-toggle"
+            class="btn btn-ghost btn-sm"
+            aria-label="Toggle color theme"
+            style="padding: 0.42rem 0.62rem; border-radius: 50%"
+          >
+            ☀
+          </button>
+
+          {% if user.is_authenticated %}
+          <a
+            href="{% url 'web:exchanges' %}?tab=ledger"
+            class="pill-badge"
+            title="Available Loop Credits"
+            style="padding: 0.35rem 0.85rem"
+          >
+            <span class="font-mono">{{ user.credit_balance }} CR</span>
+          </a>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 0.45rem;
+              padding: 0.3rem 0.75rem;
+              border-radius: 999px;
+              border: 1px solid var(--border-neutral);
+              font-size: 0.84rem;
+            "
+          >
+            <span style="color: var(--accent-gold)">●</span>
+            <span>{{ user.full_name|default:user.username }}</span>
+          </div>
+          <form method="post" action="{% url 'web:logout' %}" style="margin: 0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">Sign Out</button>
+          </form>
+          {% else %}
+          <a href="{% url 'web:auth' %}" class="btn btn-gold btn-sm">Member Sign In</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    {% if messages %}
+    <div class="container flash-stack" aria-live="polite">
+      {% for msg in messages %}
+      <div class="flash-banner flash-banner--{{ msg.tags|default:'info' }}">
+        <span>{{ msg }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <footer class="site-footer">
+      <div class="container" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem">
+        <span>EquipLoop · Zero-Cash Neighborhood Skill &amp; Tool Lending Platform (Django Full-Stack)</span>
+        <span style="display: flex; gap: 1.25rem">
+          <a href="/api/docs/" style="color: var(--accent-gold)">DRF API Docs</a>
+          <a href="/admin/" style="color: var(--text-secondary)">Django Admin</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="{% static 'js/atelier.js' %}"></script>
+  </body>
+</html>

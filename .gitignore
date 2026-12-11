@@ -1,0 +1,28 @@
+# Python and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+backend/.venv/
+backend/env/
+
+# Django local state
+*.sqlite3
+db.sqlite3
+.env
+backend/.env
+
+# Uploaded and generated files
+backend/media/
+staticfiles/
+*.log
+coverage/
+htmlcov/
+.coverage
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
